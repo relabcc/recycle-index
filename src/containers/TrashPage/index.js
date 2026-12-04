@@ -145,10 +145,10 @@ const TrashDescription = (props) => (
 );
 
 const TrashAdditional = ({ data, bg, variant, mt = 2 }) => {
-  const { text, url } = useMemo(() => {
+  const { text, url, linkText } = useMemo(() => {
     // 若 data 是物件，直接返回 text 和 url
     if (data && typeof data === "object" && !Array.isArray(data)) {
-      return { text: data.text?.trim(), url: data.url };
+      return { text: data.text?.trim(), url: data.url, linkText: data.linkText };
     }
     // 若 data 是字符串，用 extractLink 處理
     const extracted = extractLink(data);
@@ -169,7 +169,14 @@ const TrashAdditional = ({ data, bg, variant, mt = 2 }) => {
       lineHeight="1.5"
       whiteSpace="pre-line"
     >
-      {url ? (
+      {url && linkText ? (
+        <>
+          {text}
+          <ReLink display="block" mt="1" color="inherit" href={url} isExternal>
+            <strong>{linkText}</strong>
+          </ReLink>
+        </>
+      ) : url ? (
         <ReLink color="inherit" href={url} isExternal>
           {text}
         </ReLink>
@@ -606,7 +613,7 @@ const TrashPage = ({
         <Hashtag color={colorScheme}>{data.recycleValue}</Hashtag>
       </Box.Absolute>
       <TrashValue color="white" bg={colorScheme} additional={data.additional}>
-        {gradeData[data.recycleValue]}
+        {(!isEn && data.recycleValueDescription) || gradeData[data.recycleValue]}
       </TrashValue>
       <TrashNumber>{n}</TrashNumber>
       <ChevDown onClick={() => fpApi.moveSectionDown()} />
