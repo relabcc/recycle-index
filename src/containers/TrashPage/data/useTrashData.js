@@ -13,15 +13,22 @@ const useTrashData = (srcData, gatsbyImages, oceanTrashList = []) => {
           ? orderDiff
           : Number(a.layerOrder) - Number(b.layerOrder);
       })
-      .map((cfg, index) => ({
-      ...cfg,
-      index,
-      order: cfg.order - 1,
-      centeroid: [
-        cfg.x ? cfg.x * 1 + cfg.width / 2 : imgSize[0] / 2,
-        cfg.y ? cfg.y * 1 + cfg.height / 2 :  imgSize[1] / 2,
-      ],
-    }))
+      .map((cfg, index) => {
+        // The animation and label geometry uses the layer's top-left corner.
+        const x = cfg.coordinateOrigin === 'center' ? cfg.x - cfg.width / 2 : cfg.x
+        const y = cfg.coordinateOrigin === 'center' ? cfg.y - cfg.height / 2 : cfg.y
+        return {
+          ...cfg,
+          x,
+          y,
+          index,
+          order: cfg.order - 1,
+          centeroid: [
+            x ? x * 1 + cfg.width / 2 : imgSize[0] / 2,
+            y ? y * 1 + cfg.height / 2 : imgSize[1] / 2,
+          ],
+        }
+      })
     const positions = []
     const yRange = ordered.reduce((all, cfg) => {
       const top = cfg.y ? cfg.y * 1 : 0
